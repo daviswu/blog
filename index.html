@@ -1,0 +1,615 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniBlog | 个人博客</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // Tailwind 配置
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Merriweather', 'Georgia', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+            }
+            .nav-link {
+                @apply relative px-3 py-2 text-gray-700 hover:text-primary transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary after:transition-all after:duration-300 hover:after:w-full;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-6 py-3 rounded-lg shadow-md hover:bg-primary/90 hover:shadow-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary border border-primary px-6 py-3 rounded-lg shadow-sm hover:bg-gray-50 hover:shadow transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full bg-white/90 backdrop-blur-sm shadow-sm z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 md:px-6 py-4">
+            <div class="flex justify-between items-center">
+                <a href="#" class="flex items-center space-x-2">
+                    <span class="text-primary text-2xl"><i class="fa fa-pencil-square-o"></i></span>
+                    <span class="font-bold text-xl text-dark">davis'Blog</span>
+                </a>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex space-x-1">
+                    <a href="#home" class="nav-link">首页</a>
+                    <a href="#blog" class="nav-link">博客</a>
+                    <a href="#featured" class="nav-link">精选</a>
+                    <a href="#about" class="nav-link">关于</a>
+                    <a href="#contact" class="nav-link">联系</a>
+                </nav>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-gray-700 hover:text-primary transition-colors">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#home" class="py-2 text-gray-700 hover:text-primary transition-colors">首页</a>
+                <a href="#blog" class="py-2 text-gray-700 hover:text-primary transition-colors">博客</a>
+                <a href="#featured" class="py-2 text-gray-700 hover:text-primary transition-colors">精选</a>
+                <a href="#about" class="py-2 text-gray-700 hover:text-primary transition-colors">关于</a>
+                <a href="#contact" class="py-2 text-gray-700 hover:text-primary transition-colors">联系</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section id="home" class="pt-28 pb-20 md:pt-36 md:pb-28 bg-gradient-to-br from-blue-50 to-indigo-50">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-dark mb-6 text-shadow">
+                        分享我的 <span class="text-primary">思考</span> 与 <span class="text-primary">成长</span>
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8 max-w-lg">
+                        欢迎来到我的个人博客，这里记录了我的学习心得、生活感悟和技术分享，希望能给你带来一些启发。
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#blog" class="btn-primary text-center">
+                            浏览博客
+                        </a>
+                        <a href="#about" class="btn-secondary text-center">
+                            了解更多
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 relative">
+                    <div class="relative z-10 rounded-2xl overflow-hidden shadow-xl transform transition-transform hover:scale-[1.02] duration-500">
+                        <img src="https://picsum.photos/id/1/600/400" alt="博客写作场景" class="w-full h-auto">
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-secondary/20 rounded-full -z-10"></div>
+                    <div class="absolute -top-6 -left-6 w-24 h-24 bg-primary/20 rounded-full -z-10"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 博客分类 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">博客分类</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">探索不同主题的文章，找到你感兴趣的内容</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <a href="#" class="bg-blue-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-code text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">技术</h3>
+                    <p class="text-gray-600 text-sm">32 篇文章</p>
+                </a>
+                
+                <a href="#" class="bg-green-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-book text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">学习</h3>
+                    <p class="text-gray-600 text-sm">24 篇文章</p>
+                </a>
+                
+                <a href="#" class="bg-purple-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-lightbulb-o text-purple-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">思考</h3>
+                    <p class="text-gray-600 text-sm">18 篇文章</p>
+                </a>
+                
+                <a href="#" class="bg-amber-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-camera text-amber-500 text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">生活</h3>
+                    <p class="text-gray-600 text-sm">15 篇文章</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最新博客 -->
+    <section id="blog" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12">
+                <div>
+                    <h2 class="text-3xl font-bold mb-4">最新博客</h2>
+                    <p class="text-gray-600 max-w-2xl">最近发布的文章，记录我的最新动态和思考</p>
+                </div>
+                <a href="#" class="mt-4 md:mt-0 text-primary font-medium flex items-center hover:underline">
+                    查看全部 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 博客卡片 1 -->
+                <article class="bg-white rounded-xl overflow-hidden shadow-sm card-hover">
+                    <div class="relative">
+                        <img src="https://picsum.photos/id/2/600/400" alt="前端开发最佳实践" class="w-full h-56 object-cover">
+                        <div class="absolute top-4 left-4 bg-primary text-white text-sm font-medium px-3 py-1 rounded-full">
+                            技术
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-gray-500 text-sm mb-4">
+                            <span><i class="fa fa-calendar mr-2"></i> 2023-06-15</span>
+                            <span class="mx-3">•</span>
+                            <span><i class="fa fa-clock-o mr-2"></i> 8 分钟阅读</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 hover:text-primary transition-colors">
+                            <a href="#">2023年前端开发的5个最佳实践</a>
+                        </h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">随着前端技术的快速发展，开发实践也在不断更新。本文总结了2023年前端开发中应该遵循的5个最佳实践，帮助你写出更高效、可维护的代码...</p>
+                        <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                            阅读更多 <i class="fa fa-long-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </article>
+                
+                <!-- 博客卡片 2 -->
+                <article class="bg-white rounded-xl overflow-hidden shadow-sm card-hover">
+                    <div class="relative">
+                        <img src="https://picsum.photos/id/3/600/400" alt="学习方法分享" class="w-full h-56 object-cover">
+                        <div class="absolute top-4 left-4 bg-secondary text-white text-sm font-medium px-3 py-1 rounded-full">
+                            学习
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-gray-500 text-sm mb-4">
+                            <span><i class="fa fa-calendar mr-2"></i> 2023-06-08</span>
+                            <span class="mx-3">•</span>
+                            <span><i class="fa fa-clock-o mr-2"></i> 6 分钟阅读</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 hover:text-primary transition-colors">
+                            <a href="#">如何高效学习新技能：我的个人方法</a>
+                        </h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">
+                            在信息爆炸的时代，学习新技能变得越来越重要，但也越来越有挑战。分享我多年来总结的高效学习方法，帮助你快速掌握新技能...
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                            阅读更多 <i class="fa fa-long-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </article>
+                
+                <!-- 博客卡片 3 -->
+                <article class="bg-white rounded-xl overflow-hidden shadow-sm card-hover">
+                    <div class="relative">
+                        <img src="https://picsum.photos/id/4/600/400" alt="数字极简主义" class="w-full h-56 object-cover">
+                        <div class="absolute top-4 left-4 bg-purple-500 text-white text-sm font-medium px-3 py-1 rounded-full">
+                            思考
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center text-gray-500 text-sm mb-4">
+                            <span><i class="fa fa-calendar mr-2"></i> 2023-05-29</span>
+                            <span class="mx-3">•</span>
+                            <span><i class="fa fa-clock-o mr-2"></i> 10 分钟阅读</span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 hover:text-primary transition-colors">
+                            <a href="#">数字极简主义：在信息时代找回专注</a>
+                        </h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">
+                            我们每天被大量的信息和数字产品包围，这影响了我们的注意力和生活质量。数字极简主义提供了一种新的生活方式，帮助我们在数字世界中找到平衡...
+                        </p>
+                        <a href="#" class="inline-flex items-center text-primary font-medium hover:underline">
+                            阅读更多 <i class="fa fa-long-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 精选文章 -->
+    <section id="featured" class="py-20 bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">精选文章</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">这些是我最受欢迎的文章，希望你也能喜欢</p>
+            </div>
+            
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl overflow-hidden shadow-xl">
+                <div class="grid grid-cols-1 lg:grid-cols-2">
+                    <div class="p-8 md:p-12 flex flex-col justify-center">
+                        <span class="inline-block bg-white/20 text-white text-sm font-medium px-4 py-1 rounded-full mb-6 w-fit">
+                            热门文章
+                        </span>
+                        <h3 class="text-2xl md:text-3xl font-bold text-white mb-4">
+                            从零基础到前端工程师：我的12个月学习之路
+                        </h3>
+                        <p class="text-blue-100 mb-6">
+                            分享我如何在一年内从完全零基础成长为一名能够独立工作的前端工程师，包括学习资源、方法和心路历程...
+                        </p>
+                        <div class="flex items-center mb-8">
+                            <img src="https://picsum.photos/id/64/100/100" alt="作者头像" class="w-12 h-12 rounded-full object-cover mr-4">
+                            <div>
+                                <p class="text-white font-medium">陈明</p>
+                                <p class="text-blue-100 text-sm">发布于 2023-04-15 · 15 分钟阅读</p>
+                            </div>
+                        </div>
+                        <a href="#" class="bg-white text-primary font-medium px-6 py-3 rounded-lg inline-flex items-center w-fit hover:bg-gray-100 transition-colors">
+                            阅读全文 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                    <div class="relative h-64 lg:h-auto">
+                        <img src="https://picsum.photos/id/5/800/600" alt="前端学习之路" class="absolute inset-0 w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于作者 -->
+    <section id="about" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/64/600/800" alt="作者照片" class="w-full h-auto rounded-2xl shadow-xl">
+                    <div class="absolute -bottom-6 -right-6 bg-white p-6 rounded-xl shadow-lg">
+                        <div class="flex items-center space-x-6">
+                            <div class="text-center">
+                                <p class="text-3xl font-bold text-primary">128</p>
+                                <p class="text-gray-600 text-sm">博客文章</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-3xl font-bold text-primary">24K</p>
+                                <p class="text-gray-600 text-sm">阅读量</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <span class="text-primary font-medium">关于我</span>
+                    <h2 class="text-3xl font-bold mt-2 mb-6">你好，我是陈明</h2>
+                    <p class="text-gray-600 mb-4">
+                        一名热爱技术和写作的前端工程师，目前就职于一家互联网公司。我热衷于分享自己的学习经验和技术心得，希望能帮助更多人成长。
+                    </p>
+                    <p class="text-gray-600 mb-6">
+                        在这个博客里，你会找到关于前端开发、学习方法、个人成长的思考和分享。除了技术，我也喜欢摄影、旅行和阅读，偶尔也会分享这些方面的内容。
+                    </p>
+                    
+                    <div class="flex space-x-4 mb-8">
+                        <a href="#" class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 hover:bg-red-600 hover:text-white transition-colors">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition-colors">
+                            <i class="fa fa-github"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 hover:bg-red-600 hover:text-white transition-colors">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 hover:bg-green-600 hover:text-white transition-colors">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                    
+                    <a href="#contact" class="btn-primary">
+                        联系我
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 订阅区域 -->
+    <section class="py-16 bg-primary">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-3xl font-bold text-white mb-4">订阅我的博客</h2>
+                <p class="text-blue-100 mb-8">
+                    输入你的邮箱，第一时间获取我的最新文章和独家内容
+                </p>
+                <form class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+                    <input type="email" placeholder="你的邮箱地址" class="flex-1 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-white/50">
+                    <button type="submit" class="bg-white text-primary font-medium px-6 py-3 rounded-lg hover:bg-gray-100 transition-colors whitespace-nowrap">
+                        立即订阅
+                    </button>
+                </form>
+                <p class="text-blue-200 text-sm mt-4">
+                    我尊重你的隐私，不会向第三方分享你的信息
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系部分 -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">联系我</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">有任何问题或建议？请随时与我联系，我会尽快回复你</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="bg-gray-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-envelope text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">电子邮件</h3>
+                    <p class="text-gray-600 mb-4">随时给我发邮件，我会尽快回复</p>
+                    <a href="mailto:hello@miniblog.com" class="text-primary hover:underline">hello@miniblog.com</a>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-map-marker text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">地址</h3>
+                    <p class="text-gray-600 mb-4">我目前居住和工作的城市</p>
+                    <p class="text-gray-800">北京市朝阳区</p>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-6 text-center card-hover">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-wechat text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">社交媒体</h3>
+                    <p class="text-gray-600 mb-4">在社交媒体上关注我的动态</p>
+                    <div class="flex justify-center space-x-4">
+                        <a href="#" class="text-gray-600 hover:text-primary transition-colors">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 hover:text-primary transition-colors">
+                            <i class="fa fa-wechat"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 hover:text-primary transition-colors">
+                            <i class="fa fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="max-w-3xl mx-auto mt-16">
+                <form class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                            <input type="text" id="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-gray-700 font-medium mb-2">邮箱</label>
+                            <input type="email" id="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="subject" class="block text-gray-700 font-medium mb-2">主题</label>
+                        <input type="text" id="subject" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-gray-700 font-medium mb-2">消息</label>
+                        <textarea id="message" rows="5" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full md:w-auto">
+                        发送消息
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-gray-300 py-12">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <a href="#" class="flex items-center space-x-2 mb-4">
+                        <span class="text-primary text-2xl"><i class="fa fa-pencil-square-o"></i></span>
+                        <span class="font-bold text-xl text-white">MiniBlog</span>
+                    </a>
+                    <p class="mb-4">分享我的思考与成长，希望能给你带来一些启发。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-github"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-white text-lg mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="hover:text-primary transition-colors">首页</a></li>
+                        <li><a href="#blog" class="hover:text-primary transition-colors">博客</a></li>
+                        <li><a href="#featured" class="hover:text-primary transition-colors">精选</a></li>
+                        <li><a href="#about" class="hover:text-primary transition-colors">关于</a></li>
+                        <li><a href="#contact" class="hover:text-primary transition-colors">联系</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-white text-lg mb-4">分类</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-primary transition-colors">技术</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">学习</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">思考</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">生活</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">摄影</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-white text-lg mb-4">联系我</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope mt-1 mr-3 text-primary"></i>
+                            <span>hello@miniblog.com</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker mt-1 mr-3 text-primary"></i>
+                            <span>北京市朝阳区</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p>© 2023 MiniBlog. 保留所有权利。</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-sm hover:text-primary transition-colors">隐私政策</a>
+                    <a href="#" class="text-sm hover:text-primary transition-colors">使用条款</a>
+                    <a href="#" class="text-sm hover:text-primary transition-colors">Cookie 政策</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300 hover:bg-primary/90">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        let lastScrollTop = 0;
+        
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > 100) {
+                navbar.classList.add('py-2', 'shadow');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2', 'shadow');
+            }
+            
+            lastScrollTop = scrollTop;
+        });
+        
+        // 返回顶部按钮
+        const backToTopButton = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.remove('opacity-0', 'invisible');
+                backToTopButton.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopButton.classList.add('opacity-0', 'invisible');
+                backToTopButton.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // 关闭移动端菜单
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 图片懒加载
+        document.addEventListener("DOMContentLoaded", function() {
+            const lazyImages = [].slice.call(document.querySelectorAll("img"));
+            
+            if ("IntersectionObserver" in window) {
+                let lazyImageObserver = new IntersectionObserver(function(entries, observer) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting) {
+                            let lazyImage = entry.target;
+                            lazyImage.src = lazyImage.dataset.src || lazyImage.src;
+                            lazyImageObserver.unobserve(lazyImage);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(function(lazyImage) {
+                    lazyImageObserver.observe(lazyImage);
+                });
+            }
+        });
+    </script>
+
+
+
+    </body></html>
